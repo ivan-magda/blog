@@ -45,7 +45,8 @@ A three-post cluster on the WWDC26 Foundation Models announcements: an overview 
 
 ## Optional
 
-- [swift-claw](https://github.com/ivan-magda/swift-claw): An always-on personal AI assistant in one pure-Swift binary
+- [swift-claw](https://swift-claw.ivanmagda.dev/): An always-on personal AI assistant in one pure-Swift binary
+- [swift-claw repository](https://github.com/ivan-magda/swift-claw): The swift-claw GitHub repository
 - [swift-claude-code](https://github.com/ivan-magda/swift-claude-code): The swift-claude-code GitHub repository
 - [All Posts](https://ivanmagda.dev/posts/): Browse all articles
 - [Tags](https://ivanmagda.dev/tags/): Browse by topic
