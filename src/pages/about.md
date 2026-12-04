@@ -3,9 +3,9 @@ layout: ../layouts/AboutLayout.astro
 title: "About"
 ---
 
-Hi, I'm Ivan, a mobile developer working with iOS, Android, and Kotlin Multiplatform.
+Hi, I’m Ivan, a software engineer working mostly in the Apple ecosystem.
 
-I write about Swift performance and concurrency, and share what I learn from building AI agents and developer tools.
+I write about Swift performance, concurrency, and the AI agents I build.
 
 ## Projects
 
@@ -16,10 +16,6 @@ My primary project is [swift-claw](https://swift-claw.ivanmagda.dev/), an always
 ### swift-claude-code
 
 [swift-claude-code](https://github.com/ivan-magda/swift-claude-code) is a Swift reimplementation of a Claude Code-style CLI agent, built stage by stage to explore what makes coding agents work. The thesis: Claude Code's effectiveness comes from architectural restraint, not complexity. The [blog series](/series/swift-coding-agent/) walks through the ideas behind each stage.
-
-## This blog
-
-This is my personal space for writing about things I'm building and learning. The swift-claude-code series is the anchor content, but I plan to write about other topics too.
 
 ## Get in touch
 
