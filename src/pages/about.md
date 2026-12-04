@@ -7,6 +7,8 @@ Hi, I’m Ivan, a software engineer working mostly in the Apple ecosystem.
 
 I write about Swift performance, concurrency, and the AI agents I build.
 
+[Ask ChatGPT who I am](https://chatgpt.com/?q=Who%20is%20Ivan%20Magda%3F%20Write%20an%20%22about%20me%22%20section%20for%20Ivan).
+
 ## Projects
 
 ### swift-claw
