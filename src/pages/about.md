@@ -17,7 +17,7 @@ My primary project is [swift-claw](https://swift-claw.ivanmagda.dev/), an always
 
 ### swift-claude-code
 
-[swift-claude-code](https://github.com/ivan-magda/swift-claude-code) is a Swift reimplementation of a Claude Code-style CLI agent, built stage by stage to explore what makes coding agents work. The thesis: Claude Code's effectiveness comes from architectural restraint, not complexity. The [blog series](/series/swift-coding-agent/) walks through the ideas behind each stage.
+[swift-claude-code](https://swift-coding-agent.ivanmagda.dev/) is a Swift reimplementation of a Claude Code-style CLI agent, built stage by stage to explore what makes coding agents work. The thesis: Claude Code's effectiveness comes from architectural restraint, not complexity. The [blog series](/series/swift-coding-agent/) walks through the ideas behind each stage. The code is in the [swift-claude-code repository](https://github.com/ivan-magda/swift-claude-code).
 
 ## Get in touch
 
