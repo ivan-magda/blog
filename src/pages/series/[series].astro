@@ -34,6 +34,21 @@ const description = series.description ?? series.title;
 <Layout title={`${series.title} | ${SITE.title}`} description={description}>
   <Header />
   <Main pageTitle={series.title} pageDesc={description}>
+    {
+      series.slug === "swift-coding-agent" && (
+        <p class="mb-6">
+          If you want an assistant you can run on your own machine and talk to
+          in Telegram, see my separate project,{" "}
+          <a
+            href="https://github.com/ivan-magda/swift-claw"
+            class="text-accent underline underline-offset-4"
+          >
+            Swift Claw
+          </a>
+          .
+        </p>
+      )
+    }
     <ol>
       {parts.map(post => <Card variant="h2" {...post} />)}
     </ol>
