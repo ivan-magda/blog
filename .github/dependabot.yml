@@ -1,6 +1,8 @@
 version: 2
 updates:
   - package-ecosystem: npm
+    assignees:
+      - ivan-magda
     directory: /
     schedule:
       interval: weekly
@@ -28,6 +30,8 @@ updates:
         applies-to: security-updates
         patterns: ["*"]
   - package-ecosystem: github-actions
+    assignees:
+      - ivan-magda
     directory: /
     schedule:
       interval: weekly
