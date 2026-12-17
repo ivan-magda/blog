@@ -20,13 +20,13 @@
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.3.3",
-    "dayjs": "^1.11.19",
+    "dayjs": "^1.11.23",
     "lodash.kebabcase": "^4.1.1",
     "remark-collapse": "^0.1.2",
     "remark-toc": "^9.0.0",
     "satori": "^0.18.3",
     "sharp": "^0.34.5",
-    "slugify": "^1.6.6",
+    "slugify": "^1.6.9",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
@@ -42,7 +42,7 @@
     "pagefind": "^1.6.0",
     "prettier": "^3.7.4",
     "prettier-plugin-astro": "^0.14.1",
-    "prettier-plugin-tailwindcss": "^0.7.2",
+    "prettier-plugin-tailwindcss": "^0.7.4",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.51.0"
   }
