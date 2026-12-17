@@ -32,7 +32,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@pagefind/default-ui": "^1.6.0",
-    "@shikijs/transformers": "^4.4.3",
+    "@shikijs/transformers": "^4.6.1",
     "@tailwindcss/typography": "^0.5.20",
     "@types/lodash.kebabcase": "^4.1.9",
     "@typescript-eslint/parser": "^8.51.0",
