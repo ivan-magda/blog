@@ -16,21 +16,26 @@ concurrency:
 
 permissions:
   contents: read
-  deployments: write
-  pull-requests: write
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      deployments: write
+      pull-requests: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -45,21 +50,26 @@ jobs:
         id: fresh
         shell: bash
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          head=$(git ls-remote origin "${{ github.ref }}" | cut -f1)
-          if [ "$head" = "${{ github.sha }}" ]; then
+          head=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
+          if [ "$head" = "$GITHUB_SHA" ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           else
             echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping deploy: ${{ github.ref }} is now at $head"
+            echo "::notice::Skipping deploy: $GITHUB_REF is now at $head"
           fi
 
+      # Dependabot and fork PRs get no Cloudflare secrets, so they only build.
       - name: Deploy to Cloudflare Pages
         id: deploy
-        if: steps.fresh.outputs.deploy == 'true'
-        uses: cloudflare/wrangler-action@v3
+        if: >-
+          steps.fresh.outputs.deploy == 'true' &&
+          (github.event_name != 'pull_request' ||
+          (github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login != 'dependabot[bot]'))
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -73,6 +83,7 @@ jobs:
     needs: deploy
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Submit URLs to IndexNow
         run: |
