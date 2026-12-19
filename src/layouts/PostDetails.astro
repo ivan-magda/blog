@@ -2,6 +2,7 @@
 import { render, type CollectionEntry } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import InlineVideo from "@/components/InlineVideo.astro";
+import AsciiFileTree from "@/components/AsciiFileTree.astro";
 import "@/styles/phone-mockup.css";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
@@ -106,6 +107,7 @@ const layoutProps = {
 
 <Layout {...layoutProps}>
   <InlineVideo />
+  <AsciiFileTree />
   <Header />
   <BackButton />
   <main
@@ -286,6 +288,7 @@ const layoutProps = {
     const codeBlocks = Array.from(document.querySelectorAll("pre"));
 
     for (const codeBlock of codeBlocks) {
+      if (codeBlock.closest("ascii-file-tree")) continue;
       const wrapper = document.createElement("div");
       wrapper.style.position = "relative";
 
