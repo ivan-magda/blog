@@ -1,6 +1,6 @@
 # ivanmagda.dev
 
-Personal blog built with [Astro](https://astro.build/) + [AstroPaper](https://github.com/satnaing/astro-paper) theme, deployed to [GitHub Pages](https://pages.github.com/).
+Personal blog built with [Astro](https://astro.build/) + [AstroPaper](https://github.com/satnaing/astro-paper) theme, deployed to [Cloudflare Pages](https://pages.cloudflare.com/).
 
 Live at **[ivanmagda.dev](https://ivanmagda.dev)**
 
