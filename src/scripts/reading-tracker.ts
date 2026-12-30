@@ -12,7 +12,7 @@ type Milestone = 25 | 50 | 75 | 100;
 const MILESTONES: Milestone[] = [25, 50, 75, 100];
 
 const DEFAULT_READ_CHARS_PER_SEC = 60; // дочтение velocity gate (Habr/Yandex), tunable
-const READ_QUARTER_FRACTION = 0.6; // share of a quarter's chars read slowly to count
+const READ_QUARTER_FRACTION = 0.6; // share of a quarter's chars to credit before it counts
 
 interface TrackerState {
   article: HTMLElement;
@@ -26,6 +26,7 @@ interface TrackerState {
   quarterReadChars: Record<Milestone, number>;
   lastY: number;
   lastT: number;
+  readBudget: number; // chars the time on screen can still vouch for
   rafScheduled: boolean;
   visibleMs: number;
   visibleSince: number | null;
@@ -109,38 +110,32 @@ function onIntersect(entries: IntersectionObserverEntry[]) {
 
 // ---- read milestones (velocity gate) ----
 
-function currentQuarter(s: TrackerState): Milestone | null {
-  const top = s.article.getBoundingClientRect().top + window.scrollY;
-  const frac = (window.scrollY + window.innerHeight - top) / s.articleHeight;
-  if (frac <= 0) return null;
-  if (frac <= 0.25) return 25;
-  if (frac <= 0.5) return 50;
-  if (frac <= 0.75) return 75;
-  return 100;
-}
-
 function onScroll() {
   if (!state || state.rafScheduled) return;
   state.rafScheduled = true;
-  requestAnimationFrame(sampleVelocity);
+  requestAnimationFrame(sampleReading);
 }
 
-function sampleVelocity() {
+// Readers hold still, then scroll, so the speed of a single frame says nothing.
+// Visible time earns a budget of characters and scrolling spends it, whether
+// the page moves in one jump or over many frames. The budget grows at
+// READ_QUARTER_FRACTION of the gate speed, so a quarter reaches that fraction
+// when its average speed stays within the gate. It never exceeds one screen:
+// a long pause doesn't vouch for a jump across the article.
+function sampleReading() {
   if (!state) return;
   state.rafScheduled = false;
-  const now = performance.now();
+  const now = visibleTime(state);
   const y = window.scrollY;
-  const dt = (now - state.lastT) / 1000; // seconds
-  if (dt > 0) {
-    const chars = Math.abs(y - state.lastY) * state.charsPerPixel;
-    const velocity = chars / dt; // characters per second
-    if (velocity <= state.readCps) {
-      const q = currentQuarter(state);
-      if (q) {
-        state.quarterReadChars[q] += chars;
-        maybeFireRead(q);
-      }
-    }
+  const earned =
+    ((now - state.lastT) / 1000) * state.readCps * READ_QUARTER_FRACTION;
+  const screen = window.innerHeight * state.charsPerPixel;
+  state.readBudget = Math.min(state.readBudget + earned, screen);
+  const chars = Math.abs(y - state.lastY) * state.charsPerPixel;
+  if (chars > 0) {
+    const read = Math.min(chars, state.readBudget);
+    state.readBudget -= read;
+    creditRead(state, y, read / chars);
   }
   state.lastY = y;
   state.lastT = now;
@@ -158,6 +153,22 @@ function sampleVelocity() {
   }
 }
 
+// Credits the share of text read since the last sample to each quarter that
+// crossed the bottom of the screen.
+function creditRead(s: TrackerState, y: number, share: number) {
+  const top = s.article.getBoundingClientRect().top + window.scrollY;
+  const fold = window.innerHeight - top;
+  const from = Math.min(s.lastY, y) + fold;
+  const to = Math.max(s.lastY, y) + fold;
+  const quarter = s.articleHeight / 4;
+  MILESTONES.forEach((pct, i) => {
+    const px = Math.min(to, (i + 1) * quarter) - Math.max(from, i * quarter);
+    if (px <= 0) return;
+    s.quarterReadChars[pct] += px * s.charsPerPixel * share;
+    maybeFireRead(pct);
+  });
+}
+
 function maybeFireRead(pct: Milestone) {
   if (!state || state.readFired.has(pct)) return;
   if (!state.scrollFired.has(pct)) return; // must have reached this depth first
@@ -170,6 +181,11 @@ function maybeFireRead(pct: Milestone) {
 }
 
 // ---- active time + flush ----
+
+function visibleTime(s: TrackerState): number {
+  if (s.visibleSince == null) return s.visibleMs;
+  return s.visibleMs + performance.now() - s.visibleSince;
+}
 
 function accumulateVisible() {
   if (!state || state.visibleSince == null) return;
@@ -216,7 +232,8 @@ export function init() {
     readFired: new Set(),
     quarterReadChars: { 25: 0, 50: 0, 75: 0, 100: 0 },
     lastY: window.scrollY,
-    lastT: performance.now(),
+    lastT: 0,
+    readBudget: 0,
     rafScheduled: false,
     visibleMs: 0,
     visibleSince:
