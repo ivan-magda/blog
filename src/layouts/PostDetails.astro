@@ -194,7 +194,7 @@ const layoutProps = {
   /** Update the progress bar
    *  when user scrolls */
   function updateScrollProgress() {
-    document.addEventListener("scroll", () => {
+    const onScroll = () => {
       const winScroll =
         document.body.scrollTop || document.documentElement.scrollTop;
       const height =
@@ -207,7 +207,14 @@ const layoutProps = {
           myBar.style.width = scrolled + "%";
         }
       }
-    });
+    };
+    document.addEventListener("scroll", onScroll);
+    // This script reruns on every post, so drop the listener with the page.
+    document.addEventListener(
+      "astro:before-swap",
+      () => document.removeEventListener("scroll", onScroll),
+      { once: true }
+    );
   }
   updateScrollProgress();
 
@@ -342,11 +349,6 @@ const layoutProps = {
     }
   }
   attachCopyButtons();
-
-  /* Go to page start after page swap */
-  document.addEventListener("astro:after-swap", () =>
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
-  );
 </script>
 
 <script>
