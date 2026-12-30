@@ -4,7 +4,8 @@ The reading tracker (`src/scripts/reading-tracker.ts`) fires these Umami custom 
 
 - `scroll-25` / `scroll-50` / `scroll-75` / `scroll-100` — reached this depth (доскролл)
 - `read-25` / `read-50` / `read-75` / `read-100` — read this quarter slowly enough (дочтение)
-- `time-on-page` with a `seconds` property — active, visible-tab time
+- `time-on-page` with a `seconds` property — active, visible-tab time up to the first tab switch or exit; sent once per article visit
+- `time-on-page-return` with a `seconds` property — active time added after the reader came back to the tab; sent on each later tab switch or exit
 
 All events auto-attach to the current page URL, so scope every report below with a filter `path = /posts/<slug>`.
 
@@ -15,10 +16,10 @@ Umami → Funnels → new funnel, steps `scroll-25 → scroll-50 → scroll-75 �
 Same, steps `read-25 → read-50 → read-75 → read-100`. Read-% sits below scroll-% on every article; the gap is the skim-vs-read signal.
 
 ## Average active time
-Events → `time-on-page` → Properties → `seconds`. Read average/median off the value distribution, filtered by URL.
+Events → Properties → `seconds`, filtered by URL. Average active time per visit = (total of `time-on-page` + total of `time-on-page-return`) ÷ number of `time-on-page` events. The average and median Umami shows for either event alone leave out the other part of the visit. Use a range of weeks: a visit that crosses the edge of the range skews the result.
 
 ## Bounce rate (your definition)
-Derive from the `seconds` distribution (share of visits under your chosen threshold, e.g. 10s). Ignore Umami's native bounce/duration for articles — it is single-pageview-based and meaningless for a blog. Any milestone event already marks a visit as a non-bounce in Umami's model.
+Derive from the `time-on-page` `seconds` distribution (share of visits under your chosen threshold, e.g. 10s). A reader who switched tabs early and came back still counts here; their `time-on-page-return` event shows it. Ignore Umami's native bounce/duration for articles — it is single-pageview-based and meaningless for a blog. Any milestone event already marks a visit as a non-bounce in Umami's model.
 
 ## Views over time
 Standard pageview chart, filtered by `path`. Already free.

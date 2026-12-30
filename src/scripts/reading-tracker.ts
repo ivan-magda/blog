@@ -3,7 +3,8 @@
 // Habr-style per-article reading analytics. Fires Umami custom events:
 //   scroll-25 / scroll-50 / scroll-75 / scroll-100  (доскролл: reached this depth)
 //   read-25 / read-50 / read-75 / read-100          (дочтение: read this quarter slowly enough)
-//   time-on-page  { seconds }                        (active, visible-tab time)
+//   time-on-page  { seconds }                        (visible-tab time up to the first tab-hide or exit)
+//   time-on-page-return  { seconds }                 (visible-tab time added since the previous time event)
 //
 // Scoped to blog posts (requires #article). Re-inits on Astro View Transitions:
 // init() on astro:page-load, teardown() on astro:before-swap.
@@ -16,6 +17,7 @@ const READ_QUARTER_FRACTION = 0.6; // share of a quarter's chars read slowly to 
 
 interface TrackerState {
   article: HTMLElement;
+  url: string;
   totalChars: number;
   articleHeight: number;
   charsPerPixel: number;
@@ -29,7 +31,7 @@ interface TrackerState {
   rafScheduled: boolean;
   visibleMs: number;
   visibleSince: number | null;
-  sent: boolean;
+  sentSeconds: number | null; // null until time-on-page goes out
 }
 
 let state: TrackerState | null = null;
@@ -59,7 +61,10 @@ function readCpsOverride(): number {
 // ---- event emission ----
 
 function emit(name: string, data?: Record<string, number>) {
-  window.umami?.track(name, data);
+  // On browser Back, Umami already points at the next page when teardown() runs,
+  // so name the article explicitly.
+  const url = state?.url;
+  window.umami?.track(props => ({ ...props, name, data, url }));
   if (debugEnabled()) {
     (window.__readingTrackerEvents ??= []).push({
       name,
@@ -180,18 +185,25 @@ function accumulateVisible() {
 function onVisibilityChange() {
   if (!state) return;
   if (document.visibilityState === "hidden") {
-    accumulateVisible();
     flush();
   } else {
     state.visibleSince = performance.now();
   }
 }
 
+// A hidden tab may never come back, so every hide reports the time so far.
+// Later reports carry only the added seconds under their own name: summing both
+// events gives the total, and time-on-page still counts each visit once.
 function flush() {
-  if (!state || state.sent) return;
+  if (!state) return;
   accumulateVisible();
-  emit("time-on-page", { seconds: Math.round(state.visibleMs / 1000) });
-  state.sent = true;
+  const total = Math.round(state.visibleMs / 1000);
+  if (state.sentSeconds == null) {
+    emit("time-on-page", { seconds: total });
+  } else if (total > state.sentSeconds) {
+    emit("time-on-page-return", { seconds: total - state.sentSeconds });
+  }
+  state.sentSeconds = total;
 }
 
 // ---- lifecycle ----
@@ -207,6 +219,8 @@ export function init() {
 
   state = {
     article,
+    // No hash: a visit that starts at a section still counts for the article.
+    url: location.origin + location.pathname + location.search,
     totalChars,
     articleHeight,
     charsPerPixel: totalChars / articleHeight,
@@ -221,7 +235,7 @@ export function init() {
     visibleMs: 0,
     visibleSince:
       document.visibilityState === "visible" ? performance.now() : null,
-    sent: false,
+    sentSeconds: null,
   };
 
   state.sentinels = buildSentinels(article);
@@ -251,7 +265,7 @@ export function init() {
         readFired: [...state.readFired],
         quarterReadChars: { ...state.quarterReadChars },
         visibleMs: Math.round(state.visibleMs),
-        sent: state.sent,
+        sentSeconds: state.sentSeconds,
       };
   }
 }
@@ -268,7 +282,7 @@ export function teardown() {
   window.removeEventListener("scroll", onScroll);
   window.removeEventListener("pagehide", flush);
   document.removeEventListener("visibilitychange", onVisibilityChange);
-  if (state && !state.sent) flush(); // don't lose data on soft navigation
+  flush(); // don't lose data on soft navigation
   if (state) state.sentinels.forEach(s => s.remove());
   state = null;
 }
